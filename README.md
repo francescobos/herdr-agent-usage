@@ -2,6 +2,10 @@
 
 A right-side panel mod for [Herdr](https://herdr.dev) that sits next to **Files** and **Changes** and shows remaining quota for **Antigravity CLI (`agy`)** (Gemini models) and **Claude Code (`claude`)**.
 
+<p align="center">
+  <img src="assets/preview.png" alt="Herdr Usage panel showing Agy and Claude remaining quotas" width="320">
+</p>
+
 ## Features
 
 - **Remaining percentage + progress bars** for both the 5-hour rolling window and the weekly (7-day) window, with color thresholds (`> 40%` green, `16–40%` amber, `≤ 15%` red) and reset countdowns.
