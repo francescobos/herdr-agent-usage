@@ -241,6 +241,10 @@ export default class Tabs extends View {
       if (active >= 0) this.scroll.scroll_to_item(active);
     }
     const panel = findNode(root, "panel"), body = findNode(root, "panel-body");
+    // The Usage panel isn't drawn while hidden, so it can't see itself reopen: tell it.
+    const usageOpen = Boolean(panel && !panel.hidden && body?.active === "usage");
+    if (usageOpen && !this.usageOpen) setShared("agent-usage.opened", Date.now());
+    this.usageOpen = usageOpen;
     const baseEnabled = shared("workspace.panels") ?? ["files", "changes"];
     const hasUsage = Boolean(body?.children?.some(c => c.id === "usage"));
     const enabled = hasUsage && !baseEnabled.includes("usage") ? [...baseEnabled, "usage"] : baseEnabled;

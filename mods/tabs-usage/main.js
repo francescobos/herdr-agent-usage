@@ -1,6 +1,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
-import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
+import { spaces, panes, run, openOverlay, theme, window, shared, setShared, layout, settings } from "herdr";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -129,6 +129,10 @@ export default class Tabs extends View {
       ? Math.max(10, (root.traffic_lights[0] + 64) / settings().zoom - (sidebar?.hidden ? 0 : sidebar?.size?.px ?? 0))
       : 10;
     const panel = find(root, "panel"), body = find(root, "panel-body");
+    // The Usage panel isn't drawn while hidden, so it can't see itself reopen: tell it.
+    const usageOpen = Boolean(panel && !panel.hidden && body?.active === "usage");
+    if (usageOpen && !this.usageOpen) setShared("agent-usage.opened", Date.now());
+    this.usageOpen = usageOpen;
     const baseEnabled = shared("workspace.panels") ?? ["files", "changes"];
     const hasUsage = Boolean(body?.children?.some(c => c.id === "usage"));
     const enabled = hasUsage && !baseEnabled.includes("usage") ? [...baseEnabled, "usage"] : baseEnabled;

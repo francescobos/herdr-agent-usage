@@ -1,18 +1,9 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, readTextFile, home, theme, layout, props, checking } from "herdr";
+import { exec, readTextFile, home, theme, shared, props, checking } from "herdr";
 
 const AGY_TTL_MS = 5 * 60 * 1000;
 const CLAUDE_CACHE_REL = ".cache/herdr-agent-usage/claude.json";
-
-function findNode(node, id) {
-  if (node?.id === id) return node;
-  for (const child of node?.children ?? []) {
-    const found = findNode(child, id);
-    if (found) return found;
-  }
-  return null;
-}
 
 function clampPct(n) {
   if (!Number.isFinite(n)) return 0;
@@ -93,17 +84,9 @@ function barColor(pct, t) {
 
 export default class AgentUsage extends View {
   init() {
-    this.wasVisible = false;
+    this.opened = undefined;
     this.agy = { status: "idle", fetchedAt: null, fiveHour: null, weekly: null, error: null };
     this.claude = { status: "idle", fetchedAt: null, updatedAt: null, fiveHour: null, weekly: null, error: null };
-  }
-
-  isVisible() {
-    const root = layout();
-    const panel = findNode(root, "panel");
-    const body = findNode(root, "panel-body");
-    const inPanel = Boolean(body?.children?.some((c) => c.id === "usage" || c.content?.mod === "agent-usage"));
-    return inPanel ? Boolean(!panel?.hidden && body?.active === "usage") : true;
   }
 
   onOpen(cx) {
@@ -267,12 +250,12 @@ export default class AgentUsage extends View {
   }
 
   render(cx) {
-    const visible = !checking() && this.isVisible();
-    if (visible && !this.wasVisible) {
-      this.wasVisible = true;
+    // Herdr doesn't draw this panel while it's hidden, so it can't see itself reopen:
+    // the tab bar mod writes the time of each opening here. Other redraws load nothing.
+    const opened = shared("agent-usage.opened") ?? null;
+    if (!checking() && opened !== this.opened) {
+      this.opened = opened;
       this.onOpen(cx);
-    } else if (!visible && this.wasVisible) {
-      this.wasVisible = false;
     }
 
     const t = theme();
