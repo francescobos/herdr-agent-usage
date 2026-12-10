@@ -87,7 +87,7 @@ function parseClaudeCache(text) {
 
 function barColor(pct, t) {
   if (pct <= 15) return t.ansi1;
-  if (pct <= 40) return t.blocked;
+  if (pct <= 40) return t.ansi3;
   return t.ansi2;
 }
 
